@@ -1,44 +1,47 @@
 # Minos
 
-Minos: ferramenta do Hades, reescrita em Rust.
+**English** · [Português (Brasil)](README.pt-BR.md)
+
+Minos: a Hades tool, rewritten in Rust.
 
 ## Crates
 
-- `crates/minos-core`: regra de negócio, sem interface.
-- `crates/minos-cli`: binário `minos` (clap).
-- `crates/minos-app`: view gpui exportada e binário `minos-app`.
+- `crates/minos-core`: business rules, no interface.
+- `crates/minos-cli`: the `minos` binary (clap).
+- `crates/minos-app`: exported gpui view and the `minos-app` binary.
 
-## Estado
+## Status
 
-- **CLI:** o binário `minos` cobre os comandos do Minos do Hades (`list`, `schema`, `publish`, `link` e `open`). A paridade com
-  a versão em TypeScript roda no CI e trava o merge quando diverge: 166 de 166 casos iguais.
-- **App:** o `minos-app` tem as 4 telas (Publicações, Nova página, Página do time e Configurações) e é embutível no painel do Hades (`FerramentaEmbutida`).
-- **Ligar no Hades:** com `HADES_MINOS_IMPL=rust` (Configurações, grupo Minos), o `hades minos …` passa a chamar o
-  binário `minos` do `HADES_MINOS_BIN` ou do PATH; sem o binário, o comando falha com código 69, sem voltar ao
-  TypeScript. O padrão `ts` segue usando a versão em TypeScript, e a publicação pelo painel do Hades continua no TS.
+- **CLI:** the `minos` binary covers the commands of the Minos in Hades (`list`, `schema`, `publish`, `link` and
+  `open`). Parity with the TypeScript version runs in CI and blocks the merge when they diverge: 166 of 166 cases match.
+- **App:** `minos-app` has the 4 screens: Publicações (publications), Nova página (new page), Página do time (team page)
+  and Configurações (settings). It can be embedded in the Hades panel (`FerramentaEmbutida`).
+- **Enable it in Hades:** with `HADES_MINOS_IMPL=rust` (Configurações, Minos group), `hades minos …` calls the `minos`
+  binary from `HADES_MINOS_BIN` or from PATH. Without the binary, the command fails with code 69 and does not fall back
+  to TypeScript. The default `ts` keeps using the TypeScript version, and publishing from the Hades panel stays in TS.
 
-## Limitações conhecidas
+## Known limitations
 
-- **X11:** sob X11 (ou Xwayland), a tela às vezes fica no primeiro quadro ("carregando…") depois que os dados já
-  chegaram: o estado da view está certo e a janela não repinta. Não aparece no Wayland nativo. O defeito é do backend
-  x11 do gpui, e o Minos não tem contorno para ele.
+- **X11:** under X11 (or Xwayland), the screen sometimes stays on the first frame ("carregando…", loading) after the
+  data has arrived: the view state is correct and the window does not repaint. This does not happen on native Wayland.
+  The defect is in gpui's x11 backend, and Minos has no workaround for it.
 
-## Capturas
+## Screenshots
 
-O `minos-app` nos temas claro e escuro. Os dados são fictícios, montados num HOME de exemplo.
+`minos-app` in the light and dark themes. The data is fictional, set up in a sample HOME.
 
-| Tela | Claro | Escuro |
+| Screen | Light | Dark |
 | --- | --- | --- |
-| Publicações, com o detalhe de uma saída aberto no painel lateral | ![Publicações, tema claro](docs/identidade/minos-publicacoes-claro.png) | ![Publicações, tema escuro](docs/identidade/minos-publicacoes-escuro.png) |
-| Nova página, com a prévia de uma proposta | ![Nova página, tema claro](docs/identidade/minos-nova-claro.png) | ![Nova página, tema escuro](docs/identidade/minos-nova-escuro.png) |
-| Nova página, com a fonte recusada pelo modelo | ![Nova página com recusa, tema claro](docs/identidade/minos-nova-recusa-claro.png) | ![Nova página com recusa, tema escuro](docs/identidade/minos-nova-recusa-escuro.png) |
-| Página do time | ![Página do time, tema claro](docs/identidade/minos-time-claro.png) | ![Página do time, tema escuro](docs/identidade/minos-time-escuro.png) |
-| Configurações | ![Configurações, tema claro](docs/identidade/minos-configuracoes-claro.png) | ![Configurações, tema escuro](docs/identidade/minos-configuracoes-escuro.png) |
+| Publicações (publications), with the detail of an output open in the side panel | ![Publicações, light theme](docs/identidade/minos-publicacoes-claro.png) | ![Publicações, dark theme](docs/identidade/minos-publicacoes-escuro.png) |
+| Nova página (new page), with the preview of a proposal | ![Nova página, light theme](docs/identidade/minos-nova-claro.png) | ![Nova página, dark theme](docs/identidade/minos-nova-escuro.png) |
+| Nova página (new page), with the source rejected by the template | ![Nova página with a rejection, light theme](docs/identidade/minos-nova-recusa-claro.png) | ![Nova página with a rejection, dark theme](docs/identidade/minos-nova-recusa-escuro.png) |
+| Página do time (team page) | ![Página do time, light theme](docs/identidade/minos-time-claro.png) | ![Página do time, dark theme](docs/identidade/minos-time-escuro.png) |
+| Configurações (settings) | ![Configurações, light theme](docs/identidade/minos-configuracoes-claro.png) | ![Configurações, dark theme](docs/identidade/minos-configuracoes-escuro.png) |
 
-## Relação com o Hades-Skill
+## Relationship with Hades-Skill
 
-Faz parte da reescrita em Rust das ferramentas do [Hades-Skill](https://github.com/The-Hades-Organization/Hades-Skill). O Hades-Skill continua sendo a fonte até o corte, quando passa a chamar o binário.
+This is part of the Rust rewrite of the [Hades-Skill](https://github.com/The-Hades-Organization/Hades-Skill) tools. Hades-Skill remains the source until the cutover, when it starts calling the binary.
 
-## Licença
+## License
 
-MIT. Veja `LICENSE`.
+MIT. See `LICENSE`.
