@@ -272,6 +272,60 @@ fixture = "saidas"
 compare = ["stdout", "stderr", "exit", "files:aberto.txt"]
 
 [[case]]
+id = "open.local-abre-arquivo-com-link"
+argv = ["open", "proposta-demo-12", "--local"]
+ts_cmd = ["{skill}/src/cli.ts", "minos"]
+fixture = "saidas"
+setup = "setup/paginas.sh"
+compare = ["stdout", "stderr", "exit", "files:aberto.txt"]
+
+[[case]]
+id = "open.local-abre-arquivo-sem-link"
+argv = ["open", "--local", "orquestracao-plano-demo"]
+ts_cmd = ["{skill}/src/cli.ts", "minos"]
+fixture = "saidas"
+setup = "setup/paginas.sh"
+compare = ["stdout", "stderr", "exit", "files:aberto.txt"]
+
+[[case]]
+id = "open.local-print"
+argv = ["open", "proposta-demo-12", "--local", "--print"]
+ts_cmd = ["{skill}/src/cli.ts", "minos"]
+fixture = "saidas"
+setup = "setup/paginas.sh"
+compare = ["stdout", "stderr", "exit", "files:aberto.txt"]
+
+[[case]]
+id = "open.local-sem-arquivo"
+argv = ["open", "proposta-demo-12", "--local"]
+ts_cmd = ["{skill}/src/cli.ts", "minos"]
+fixture = "saidas"
+compare = ["stdout", "stderr", "exit", "files:aberto.txt"]
+
+[[case]]
+id = "open.local-sem-arquivo-time"
+argv = ["open", "orquestracao-plano-demo-team", "--local", "--print"]
+ts_cmd = ["{skill}/src/cli.ts", "minos"]
+fixture = "saidas"
+compare = ["stdout", "stderr", "exit", "files:aberto.txt"]
+
+[[case]]
+id = "open.local-desconhecida"
+argv = ["open", "/etc/hostname", "--local"]
+ts_cmd = ["{skill}/src/cli.ts", "minos"]
+fixture = "saidas"
+setup = "setup/paginas.sh"
+compare = ["stdout", "stderr", "exit", "files:aberto.txt"]
+
+[[case]]
+id = "open.local-sem-saida"
+argv = ["open", "--local"]
+ts_cmd = ["{skill}/src/cli.ts", "minos"]
+fixture = "saidas"
+setup = "setup/paginas.sh"
+compare = ["stdout", "stderr", "exit", "files:aberto.txt"]
+
+[[case]]
 id = "publish.sem-args"
 argv = ["publish"]
 ts_cmd = ["{skill}/src/cli.ts", "minos"]

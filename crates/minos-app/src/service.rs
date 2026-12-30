@@ -1,6 +1,7 @@
 //! Leitura e gravação que o app faz sobre o `minos-core`; nada aqui roda na thread da interface. O app nunca publica:
 //! ele lê o registro, grava o link que a sessão devolveu e abre a página.
 
+use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
@@ -13,7 +14,7 @@ use hades_core::proc::{RunOptions, run, which};
 use minos_core::Escopo;
 use minos_core::coleta::collect_from_env;
 use minos_core::publicar::{Pedido, preparar, publish};
-use minos_core::store::{ErroLink, Saidas, minos_dir, output_id};
+use minos_core::store::{ErroLink, Saidas, minos_dir, output_id, pagina_local, tem_pagina_local};
 use minos_core::{gravar_link, saidas};
 
 use crate::nova::{self, Bloqueio, EstadoPrevia, Previa, Rascunho};
@@ -30,6 +31,8 @@ const ABRIR_TIMEOUT: Duration = Duration::from_secs(10);
 #[derive(Clone, Debug)]
 pub struct Dados {
     pub saidas: Saidas,
+    /// Ids das saídas cuja página ainda está no disco, para o "Abrir local".
+    pub com_pagina: HashSet<String>,
     /// `HADES_MINOS_TEAM` efetivo (`commands/minos.ts:25`).
     pub time_ligado: bool,
     /// Pasta do registro (`$D/minos`), para o rodapé.
@@ -45,8 +48,14 @@ pub fn pasta_de_estado(env: &Env, cwd: &Path) -> Result<PathBuf, String> {
 
 pub fn carregar(env: &Env, cwd: &Path) -> Result<Dados, String> {
     let state = pasta_de_estado(env, cwd)?;
+    let saidas = saidas(&state);
     Ok(Dados {
-        saidas: saidas(&state),
+        com_pagina: saidas
+            .iter()
+            .filter(|(_, s)| tem_pagina_local(s))
+            .map(|(id, _)| id.clone())
+            .collect(),
+        saidas,
         time_ligado: vm::time_ligado(&config_value(env, cwd, "HADES_MINOS_TEAM", "0")),
         pasta: minos_dir(&state),
     })
@@ -67,7 +76,7 @@ pub fn abrir(env: &Env, alvo: &str) -> Result<(), String> {
     let path = env.get_raw("PATH").unwrap_or("");
     let Some(abridor) = ["xdg-open", "open"]
         .into_iter()
-        .find(|c| which(c, path).is_some())
+        .find_map(|c| which(c, path))
     else {
         return Err(format!("sem xdg-open nem open no PATH: abra {alvo}"));
     };
@@ -75,8 +84,19 @@ pub fn abrir(env: &Env, alvo: &str) -> Result<(), String> {
         timeout: Some(ABRIR_TIMEOUT),
         ..RunOptions::default()
     };
-    run(abridor, &[alvo], &opcoes);
+    // the resolved path, so what runs is what was found in the PATH of `env`
+    run(&abridor.to_string_lossy(), &[alvo], &opcoes);
     Ok(())
+}
+
+/// `open <saída> --local` do CLI: relê o registro e abre a página daquela saída. Sem o arquivo, a recusa é a do CLI.
+pub fn abrir_local(env: &Env, cwd: &Path, id: &str) -> Result<(), String> {
+    let registro = saidas(&pasta_de_estado(env, cwd)?);
+    let (_, s) = registro
+        .iter()
+        .find(|(k, _)| k == id)
+        .ok_or_else(|| erro_de_saida(id))?;
+    abrir(env, &pagina_local(id, s)?)
 }
 
 /// Monta o pedido do `publish` como o CLI (`commands/minos.ts:72`) e entrega a `f`.

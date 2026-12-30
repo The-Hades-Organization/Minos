@@ -19,7 +19,7 @@ use minos_core::coleta::collect_from_env;
 use minos_core::modelo::{Modelo, Origem, exemplo, modelos};
 use minos_core::publicar::{Pedido, Publicado, TipoRecusa};
 use minos_core::store::{
-    ARTIFACT_HOST, ErroLink, gravar_link, is_output_id, parse_artifact_url, saidas,
+    ARTIFACT_HOST, ErroLink, gravar_link, is_output_id, pagina_local, parse_artifact_url, saidas,
 };
 
 const OK: u8 = 0;
@@ -31,7 +31,7 @@ const PREFIX: &str = "hades";
 const UNEXPECTED: &str = "cli_unexpected";
 
 /// `USAGE` (`commands/minos.ts:14`).
-const USAGE: &str = "hades minos list | schema <modelo> | publish <modelo> <fonte> [--html <arquivo>] [--team] | link <saída> <url> | open <saída> [--print]
+const USAGE: &str = "hades minos list | schema <modelo> | publish <modelo> <fonte> [--html <arquivo>] [--team] | link <saída> <url> | open <saída> [--local] [--print]
   list      os modelos e as saídas já preparadas, com o link registrado de cada uma
   schema    o esqueleto JSON de um modelo de documento (explicacao, proposta), para a sessão preencher
   publish   monta a página do modelo, passa o Cerberus e grava; devolve o arquivo que a sessão publica com a ferramenta
@@ -39,7 +39,8 @@ const USAGE: &str = "hades minos list | schema <modelo> | publish <modelo> <font
             JSON de dados (explicacao, proposta). --html grava só o arquivo offline.
             --team é a página do time: recusa enquanto HADES_MINOS_TEAM=0
   link      grava o link devolvido pela ferramenta Artifact (https://claude.ai/…/artifact/<id>)
-  open      abre o link registrado, ou a página local se não houver link (--print só mostra o destino)";
+  open      abre o link registrado, ou a página local se não houver link (--print só mostra o destino).
+            --local abre a página local mesmo com link registrado; sem o arquivo, falha e diz como gerar de novo";
 
 /// Fim antecipado do comando: o código de saída, com o stderr já escrito.
 type Saida = Result<u8, u8>;
@@ -257,7 +258,11 @@ fn link(env: &Env, args: &[String]) -> Saida {
 /// `open` (`commands/minos.ts:110`).
 fn open(env: &Env, args: &[String]) -> Saida {
     let print_only = args.iter().any(|a| a == "--print");
-    let rest: Vec<&String> = args.iter().filter(|a| *a != "--print").collect();
+    let local = args.iter().any(|a| a == "--local");
+    let rest: Vec<&String> = args
+        .iter()
+        .filter(|a| *a != "--print" && *a != "--local")
+        .collect();
     let [id] = rest.as_slice() else {
         return Err(usage("open pede <saída>"));
     };
@@ -271,7 +276,14 @@ fn open(env: &Env, args: &[String]) -> Saida {
             "saída desconhecida: {id} (hades minos list)"
         )));
     };
-    let target = current.url.unwrap_or(current.file);
+    let target = if local {
+        pagina_local(id, &current).map_err(|m| {
+            warn(&m);
+            FAIL
+        })?
+    } else {
+        current.url.unwrap_or(current.file)
+    };
     out(&target);
     let path = env.get_raw("PATH").unwrap_or("");
     let opener = ["xdg-open", "open"]

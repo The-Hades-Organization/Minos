@@ -219,3 +219,32 @@ fn arquivos_da_saida() {
     );
     fs::remove_dir_all(&state).unwrap();
 }
+
+#[test]
+fn pagina_local_so_com_o_arquivo_no_disco() {
+    let dir = tmp("pagina-local");
+    let file = dir.join("index.html");
+    fs::write(&file, "<html>").unwrap();
+    let mut s = saida(&file.to_string_lossy());
+    s.url = Some("https://claude.ai/artifact/a".to_owned());
+    assert_eq!(pagina_local("orquestracao-plano", &s), Ok(s.file.clone()));
+
+    fs::remove_file(&file).unwrap();
+    assert_eq!(
+        pagina_local("orquestracao-plano", &s),
+        Err(format!(
+            "a página local de orquestracao-plano não existe: {}\ngere de novo: hades minos publish orquestracao /tmp/plano.md",
+            s.file
+        ))
+    );
+    s.scope = Escopo::Time;
+    assert!(
+        pagina_local("orquestracao-plano-team", &s)
+            .unwrap_err()
+            .ends_with("publish orquestracao /tmp/plano.md --team")
+    );
+    // a folder is not a page
+    s.file = dir.to_string_lossy().into_owned();
+    assert!(!tem_pagina_local(&s));
+    fs::remove_dir_all(&dir).unwrap();
+}

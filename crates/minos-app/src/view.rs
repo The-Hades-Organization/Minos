@@ -219,11 +219,22 @@ impl MinosView {
 
     fn abrir(&mut self, alvo: String, cx: &mut Context<Self>) {
         let env = self.env.clone();
+        self.abrir_com(move || service::abrir(&env, &alvo), cx);
+    }
+
+    fn abrir_local(&mut self, id: String, cx: &mut Context<Self>) {
+        let (env, cwd) = (self.env.clone(), self.cwd.clone());
+        self.abrir_com(move || service::abrir_local(&env, &cwd, &id), cx);
+    }
+
+    /// Roda `f` fora da interface; a recusa vira o aviso do rodapé.
+    fn abrir_com(
+        &mut self,
+        f: impl FnOnce() -> Result<(), String> + Send + 'static,
+        cx: &mut Context<Self>,
+    ) {
         cx.spawn(async move |this, cx| {
-            let r = cx
-                .background_executor()
-                .spawn(async move { service::abrir(&env, &alvo) })
-                .await;
+            let r = cx.background_executor().spawn(async move { f() }).await;
             if let Err(e) = r {
                 let _ = this.update(cx, |v, cx| {
                     v.aviso = Some(e);
@@ -407,6 +418,19 @@ impl MinosView {
         if let Some(g) = &self.gravado {
             cartao = cartao.child(TermBlock::new().line(g.clone()));
         }
+        let tem_pagina = self
+            .dados
+            .as_ref()
+            .is_some_and(|d| d.com_pagina.contains(&id));
+        let abrir_local = vm::mostra_abrir_local(&s, tem_pagina).then(|| {
+            let (e, id) = (cx.entity(), id.clone());
+            Button::new("abrir-local", "Abrir local")
+                .icon(IconName::FileText)
+                .on_click(move |_, _, cx| {
+                    let id = id.clone();
+                    e.update(cx, |v, cx| v.abrir_local(id, cx));
+                })
+        });
         let gravar = cx.entity();
         let acoes = div()
             .flex()
@@ -427,6 +451,7 @@ impl MinosView {
                         e.update(cx, |v, cx| v.abrir(alvo, cx));
                     }),
             )
+            .children(abrir_local)
             .child(
                 CopyButton::new("copiar-link", vm::comando_do_link(&id))
                     .label("Copiar comando")

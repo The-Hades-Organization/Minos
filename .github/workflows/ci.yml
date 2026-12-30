@@ -22,7 +22,7 @@ env:
   CARGO_TERM_COLOR: always
   CARGO_INCREMENTAL: 0
   # sha do Hades-Skill contra o qual o job parity roda; trocar é mudança explícita, e o diff da matriz mostra o que mudou no TS
-  HADES_SKILL_SHA: 691fb9467964697e7c7c5d7046ad38a34880747c
+  HADES_SKILL_SHA: 0ae7325edede9eaa4b7750111c703b877549e48e
   # tag do Hades-Core de onde sai o runner da matriz
   HADES_CORE_TAG: v0.2.7
 

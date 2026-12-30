@@ -262,6 +262,11 @@ pub fn alvo_de_abrir(s: &Saida) -> String {
     s.url.clone().unwrap_or_else(|| s.file.clone())
 }
 
+/// "Abrir local" só aparece quando o "Abrir" leva ao link e a página ainda está no disco.
+pub fn mostra_abrir_local(s: &Saida, tem_pagina: bool) -> bool {
+    s.url.is_some() && tem_pagina
+}
+
 /// Recusa da URL colada, com o texto do `link` do CLI (`commands/minos.ts:97`).
 pub fn erro_de_url() -> String {
     format!("link: só https://{ARTIFACT_HOST}/artifact/<id> (ou /code/artifact/<id>)")
