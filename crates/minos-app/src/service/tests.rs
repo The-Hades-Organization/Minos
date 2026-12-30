@@ -107,6 +107,73 @@ fn abrir_sem_abridor_no_path_avisa() {
     );
 }
 
+/// Fake opener: records the target in `aberto.txt` and opens nothing.
+fn com_abridor(env: Env, dir: &Path) -> Env {
+    use std::os::unix::fs::PermissionsExt;
+    let bin = dir.join("bin");
+    std::fs::create_dir_all(&bin).expect("bin");
+    let abridor = bin.join("xdg-open");
+    let script = format!(
+        "#!/bin/sh\nprintf '%s' \"$*\" >'{}'\n",
+        dir.join("aberto.txt").display()
+    );
+    std::fs::write(&abridor, script).expect("grava");
+    std::fs::set_permissions(&abridor, std::fs::Permissions::from_mode(0o755)).expect("modo");
+    env.with("PATH", bin.display().to_string())
+}
+
+#[test]
+fn abrir_local_abre_o_arquivo_mesmo_com_link() {
+    let dir = tempfile::tempdir().expect("tmp");
+    let env = env_em(dir.path());
+    let pagina = dir.path().join("index.html");
+    std::fs::write(&pagina, "<html>").expect("grava");
+    let mut s = saida(Escopo::Pessoal);
+    s.url = Some("https://claude.ai/artifact/abc".to_owned());
+    s.file = pagina.display().to_string();
+    save_output(dir.path(), "explicacao-dados", s).expect("grava");
+    save_output(
+        dir.path(),
+        "explicacao-sem-pagina",
+        Saida {
+            file: dir.path().join("sumiu.html").display().to_string(),
+            ..saida(Escopo::Pessoal)
+        },
+    )
+    .expect("grava");
+
+    let d = carregar(&env, dir.path()).expect("carrega");
+    assert_eq!(d.com_pagina, HashSet::from(["explicacao-dados".to_owned()]));
+
+    let env = com_abridor(env, dir.path());
+    let aberto = dir.path().join("aberto.txt");
+    assert_eq!(abrir_local(&env, dir.path(), "explicacao-dados"), Ok(()));
+    assert_eq!(
+        std::fs::read_to_string(&aberto).expect("aberto"),
+        pagina.display().to_string()
+    );
+}
+
+#[test]
+fn abrir_local_sem_arquivo_ou_fora_do_registro_nao_abre_nada() {
+    let dir = tempfile::tempdir().expect("tmp");
+    let env = com_abridor(env_em(dir.path()), dir.path());
+    let mut s = saida(Escopo::Pessoal);
+    s.url = Some("https://claude.ai/artifact/abc".to_owned());
+    s.file = dir.path().join("sumiu.html").display().to_string();
+    save_output(dir.path(), "explicacao-dados", s).expect("grava");
+    let erro = abrir_local(&env, dir.path(), "explicacao-dados").unwrap_err();
+    assert!(
+        erro.ends_with("gere de novo: hades minos publish explicacao /demo/dados.json"),
+        "{erro}"
+    );
+    assert_eq!(
+        abrir_local(&env, dir.path(), "/etc/hostname"),
+        Err(erro_de_saida("/etc/hostname"))
+    );
+    assert!(!dir.path().join("aberto.txt").exists());
+}
+
 fn env_com_skill(dir: &Path) -> Env {
     let skill = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../parity/fixtures/skill-min");
     env_em(dir).with("HADES_SKILL_DIR", skill.display().to_string())

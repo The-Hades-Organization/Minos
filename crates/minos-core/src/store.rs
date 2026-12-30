@@ -206,6 +206,30 @@ pub fn saidas(state: &Path) -> Saidas {
     read_outputs(state)
 }
 
+/// A página gerada nesta máquina (`open --local`), só se o arquivo existe; senão, o erro com o comando que a gera de
+/// novo. Mesmo texto do `missingPage` do TS (`commands/minos.ts`); nunca devolve o link.
+pub fn pagina_local(id: &str, s: &Saida) -> Result<String, String> {
+    if tem_pagina_local(s) {
+        return Ok(s.file.clone());
+    }
+    let team = if s.scope == Escopo::Time {
+        " --team"
+    } else {
+        ""
+    };
+    Err(format!(
+        "a página local de {id} não existe: {}\ngere de novo: hades minos publish {} {}{team}",
+        s.file,
+        s.model.id(),
+        s.plan
+    ))
+}
+
+/// `true` se o arquivo da saída ainda está no disco.
+pub fn tem_pagina_local(s: &Saida) -> bool {
+    Path::new(&s.file).is_file()
+}
+
 fn write_registry(state: &Path, saidas: &Saidas) -> io::Result<()> {
     let outputs: Map<String, Value> = saidas
         .iter()

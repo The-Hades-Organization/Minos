@@ -180,6 +180,19 @@ fn abrir_prefere_o_link_a_pagina_local() {
 }
 
 #[test]
+fn abrir_local_so_com_link_e_arquivo() {
+    let com = saida(
+        Modelo::Proposta,
+        Escopo::Pessoal,
+        Some("https://claude.ai/artifact/z"),
+    );
+    let sem = saida(Modelo::Proposta, Escopo::Pessoal, None);
+    assert!(mostra_abrir_local(&com, true));
+    assert!(!mostra_abrir_local(&com, false));
+    assert!(!mostra_abrir_local(&sem, true));
+}
+
+#[test]
 fn link_colado_valida_como_o_cli() {
     assert_eq!(conferir_link("  "), Ok(None));
     assert_eq!(

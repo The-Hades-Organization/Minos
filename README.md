@@ -13,9 +13,12 @@ Minos: a Hades tool, rewritten in Rust.
 ## Status
 
 - **CLI:** the `minos` binary covers the commands of the Minos in Hades (`list`, `schema`, `publish`, `link` and
-  `open`). Parity with the TypeScript version runs in CI and blocks the merge when they diverge: 166 of 166 cases match.
+  `open`). `open <output>` opens the published link, or the local page when there is none; `open <output> --local` always
+  opens the page generated on this machine and fails, saying how to generate it again, when the file is gone. Parity with
+  the TypeScript version runs in CI and blocks the merge when they diverge: 173 of 173 cases match.
 - **App:** `minos-app` has the 4 screens: Publicações (publications), Nova página (new page), Página do time (team page)
-  and Configurações (settings). It can be embedded in the Hades panel (`FerramentaEmbutida`).
+  and Configurações (settings). In the detail of an output with a link, Abrir local (open locally) opens the page on
+  this machine. The app can be embedded in the Hades panel (`FerramentaEmbutida`).
 - **Enable it in Hades:** with `HADES_MINOS_IMPL=rust` (Configurações, Minos group), `hades minos …` calls the `minos`
   binary from `HADES_MINOS_BIN` or from PATH. Without the binary, the command fails with code 69 and does not fall back
   to TypeScript. The default `ts` keeps using the TypeScript version, and publishing from the Hades panel stays in TS.
