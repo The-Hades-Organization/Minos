@@ -2,7 +2,11 @@
 
 [English](README.md) · **Português (Brasil)**
 
-Minos: ferramenta do Hades, reescrita em Rust.
+O Minos transforma a saída do trabalho de agentes de IA numa página web para compartilhar. Ele recebe dados estruturados
+(o andamento de uma orquestração, a explicação de um código ou uma proposta de implementação), valida e monta a página
+HTML. Faz parte do [Hades](https://github.com/The-Hades-Organization/Hades-Skill), com CLI e app desktop em Rust.
+
+Se esta ferramenta foi útil para você, considere deixar uma ⭐: ajuda outras pessoas a encontrá-la.
 
 ## Crates
 

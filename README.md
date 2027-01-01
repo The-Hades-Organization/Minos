@@ -2,7 +2,11 @@
 
 **English** · [Português (Brasil)](README.pt-BR.md)
 
-Minos: a Hades tool, rewritten in Rust.
+Minos turns the output of AI agent work into a web page you can share. It takes structured data (the progress of an
+orchestration, an explanation of code or an implementation proposal), checks it and builds the HTML page. It is part of
+[Hades](https://github.com/The-Hades-Organization/Hades-Skill), with a CLI and a desktop app written in Rust.
+
+If this tool is useful to you, consider leaving a ⭐: it helps other people find it.
 
 ## Crates
 
